@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Chat</title>
+  <style>
+    /* ---------- Colors: change them here ---------- */
+    :root {
+      --page: #dfe8e6;
+      --chat: #ffffff;
+      --text: #080452;
+      --main: #4e05c5;
+      --other: #eef2f1;
+    }
+
+    /* ---------- General ---------- */
+    * {
+      box-sizing: border-box;   /* padding counts as part of the width */
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Trebuchet MS", Verdana, sans-serif;
+      background: var(--page);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;           /* better on phones */
+      display: flex;
+      justify-content: center;  /* center the chat horizontally */
+    }
+
+    /* ---------- Chat window: header, messages, input ---------- */
+    .chat {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;   /* stack the parts vertically */
+      background: var(--chat);
+    }
+
+    header {
+      background: var(--main);
+      color: white;
+      padding: 16px;
+    }
+
+    header h1 { font-size: 1.3rem; }
+    header p  { font-size: 0.85rem; }
+
+    /* ---------- Messages ---------- */
+    .messages {
+      flex: 1;                  /* take all the remaining space */
+      overflow-y: auto;         /* scroll if there are many messages */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      line-height: 1.4;
+    }
+
+    .message small {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    .received {
+      align-self: flex-start;   /* left side */
+      background: var(--other);
+      border-bottom-left-radius: 4px;
+    }
+
+    .sent {
+      align-self: flex-end;     /* right side */
+      background: var(--main);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* ---------- Input area ---------- */
+    .input-area {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid #ccd8d5;
+    }
+
+    .input-area input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+      font: inherit;
+      border: 1px solid #9bb0ac;
+      border-radius: 24px;
+    }
+
+    .input-area button {
+      padding: 12px 20px;
+      font: inherit;
+      font-weight: bold;
+      color: white;
+      background: var(--main);
+      border: none;
+      border-radius: 24px;
+      cursor: pointer;
+    }
+
+    .input-area button:hover { background: #0a4d42; }
+
+    .input-area button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Visible outline when using the keyboard */
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #e0a100;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="chat">
+
+    <header>
+      <h1>Private Chat</h1>
+      <p>Chantal, Sarah and you</p>
+    </header>
+
+    <section class="messages" id="messages" aria-live="polite">
+      <div class="message received">
+        Hi! Did you finish the computer science homework?
+        <small>Chantal, 14:02</small>
+      </div>
+
+      <div class="message sent">
+        Almost. I’m still working on the CSS.
+        <small>You, 14:03</small>
+      </div>
+
+      <div class="message received">
+        Flexbox helped me a lot with the layout.
+        <small>Sarah, 14:05</small>
+      </div>
+
+      <div class="message sent">
+        Good tip, thanks!
+        <small>You, 14:06</small>
+      </div>
+    </section>
+
+    <form class="input-area" id="form">
+      <input type="text" id="input" autocomplete="off" placeholder="Write a message" aria-label="Message">
+      <button type="submit" id="button" disabled>Send</button>
+    </form>
+
+  </main>
+
+  <script>
+    // 1. Get the elements from the page
+    const messages = document.getElementById("messages");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const button = document.getElementById("button");
+
+    // Example answers for the automatic reply
+    const replies = ["Sounds good!", "Really? Tell me more.", "I agree.", "Nice!"];
+
+    // 2. Create a new message and show it
+    // type is "sent" or "received"
+    function addMessage(text, name, type) {
+      const message = document.createElement("div");
+      message.className = "message " + type;
+      message.textContent = text;   // textContent: typed HTML is not executed
+
+      const info = document.createElement("small");
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      info.textContent = name + ", " + time;
+
+      message.appendChild(info);
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;   // scroll to the bottom
+    }
+
+    // 3. The button only works if something is written
+    input.addEventListener("input", function () {
+      button.disabled = input.value.trim() === "";
+    });
+
+    // 4. Runs when you click "Send" or press Enter
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();       // do not reload the page
+
+      const text = input.value.trim();
+      if (text === "") return;      // ignore empty messages
+
+      addMessage(text, "You", "sent");
+      input.value = "";
+      button.disabled = true;
+      input.focus();
+
+      // 5. Simulated answer after 1 second
+      setTimeout(function () {
+        const random = Math.floor(Math.random() * replies.length);
+        addMessage(replies[random], "Sarah", "received");
+      }, 1000);
+    });
+  </script>
+
+</body>
+</html>
